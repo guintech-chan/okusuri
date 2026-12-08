@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="今日のおくすり">
+<title>今日のおくすり</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* 1画面の中心に今日の錠数。下に記録と設定 */
+:root{--bg:#f3f6f6;--card:#fff;--fg:#14282b;--sub:#53696d;--line:#d5e0e1;--accent:#0f6b73;--on:#fff;--done:#dcefe3;--doneFg:#1d6b40;--warn:#fff1d6;--warnFg:#74500a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1718;--card:#172325;--fg:#e7f0f0;--sub:#9db2b5;--line:#2b3d40;--accent:#63c2c9;--on:#062426;--done:#17382a;--doneFg:#8ed6aa;--warn:#3a2e14;--warnFg:#f1cd7c;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:calc(env(safe-area-inset-top) + 16px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:420px;margin:0 auto;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}p{margin:8px 0}
+.sub{color:var(--sub);font-size:13px}
+#hero{text-align:center;padding:24px 16px}
+#hero.done{background:var(--done)}
+#date{font-size:18px;color:var(--sub)}
+.num{font-size:112px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.num small{font-size:32px;margin-left:4px}
+#pills{display:flex;gap:12px;justify-content:center;margin:4px 0 20px;min-height:24px}
+.pill{width:48px;height:24px;border-radius:12px;background:var(--card);border:3px solid var(--accent)}
+button,.btn{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;cursor:pointer}
+.primary{width:100%;min-height:68px;font-size:22px;font-weight:700;background:var(--accent);color:var(--on);border:0}
+.primary:disabled{background:transparent;color:var(--doneFg);cursor:default}
+.warn{background:var(--warn);color:var(--warnFg);border-radius:12px;padding:10px 12px;text-align:left;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wd{font-size:12px;color:var(--sub)}
+.day{padding:2px 0;min-height:48px;display:flex;flex-direction:column;align-items:center;line-height:1.3;border-color:transparent;background:transparent}
+.day b{font-weight:500;font-size:15px}.day small{font-size:11px}
+.day:disabled{opacity:.35;cursor:default}
+.day.taken{background:var(--done);color:var(--doneFg)}
+.day.miss{background:var(--warn);color:var(--warnFg)}
+.day.today{border:2px solid var(--accent)}
+summary{cursor:pointer;min-height:32px;font-weight:700}
+fieldset{border:0;padding:0;margin:12px 0;display:grid;gap:8px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:40px}
+input[type=time]{font:inherit;min-height:44px;padding:4px 10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(320px,90vw)}
+dialog form{display:grid;gap:8px}
+ .slot{font-size:13px;color:var(--sub);margin:8px 0 0}
+.med{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.med input,#medForm input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.med input:checked+span{color:var(--sub);text-decoration:line-through}
+#medList{list-style:none;padding:0}
+#medList li{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#medList span{min-width:0;overflow-wrap:anywhere}#medList button{flex:none}
+#medForm{display:grid;gap:10px;margin-top:12px}
+.field{display:grid;gap:4px;font-size:14px}
+.field input{font:inherit;min-height:44px;width:100%;min-width:0;padding:4px 10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>今日のおくすり</h1>
+
+<section id="setup" class="card" hidden>
+  <h2>はじめの設定</h2>
+  <p class="sub">医師の指示どおりに選んでください。</p>
+  <form id="setupForm">
+    <fieldset>
+      <label class="opt"><input type="radio" name="pattern" value="alt" checked>1錠と2錠を1日おき</label>
+      <label class="opt"><input type="radio" name="pattern" value="one">毎日1錠</label>
+      <label class="opt"><input type="radio" name="pattern" value="two">毎日2錠</label>
+    </fieldset>
+    <fieldset id="doseSet">
+      <strong>今日は何錠の日ですか？</strong>
+      <label class="opt"><input type="radio" name="dose" value="1" required>1錠</label>
+      <label class="opt"><input type="radio" name="dose" value="2">2錠</label>
+    </fieldset>
+    <button class="primary">はじめる</button>
+  </form>
+</section>
+
+<main id="main" class="wrap" hidden>
+  <section id="hero" class="card" aria-live="polite">
+    <div id="date"></div>
+    <div id="mainName" class="sub" hidden>1日1回のメインのおくすり</div>
+    <div class="num"><span id="count"></span><small>錠</small></div>
+    <div id="pills" aria-hidden="true"></div>
+    <p id="missed" class="warn">昨日の記録がないため、同じ錠数を引き継いでいます。昨日飲んでいた場合は、下のカレンダーで昨日を記録してください。</p>
+    <button id="take" class="primary" type="button"></button>
+    <button id="undo" type="button">取り消す</button>
+    <p id="next" class="sub"></p>
+  </section>
+
+  <section id="others" class="card" hidden>
+    <h2>ほかのおくすり</h2>
+    <div id="todayMeds"></div>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <button id="prev" type="button" aria-label="前の月">‹</button>
+      <h2 id="month" style="margin:0"></h2>
+      <button id="fwd" type="button" aria-label="次の月">›</button>
+    </div>
+    <div id="grid"></div>
+    <p class="sub">日付を押すと記録を直せます。− は記録がない日です。</p>
+  </section>
+
+  <details class="card">
+    <summary>ほかのおくすりの追加・削除（任意）</summary>
+    <ul id="medList"></ul>
+    <form id="medForm">
+      <label class="field">おくすりの名前<input id="medName" maxlength="40" autocomplete="off" required></label>
+      <div class="row" role="group" aria-label="飲むタイミング">
+        <label class="opt"><input type="checkbox" name="slot" value="朝">朝</label>
+        <label class="opt"><input type="checkbox" name="slot" value="昼">昼</label>
+        <label class="opt"><input type="checkbox" name="slot" value="夜">夜</label>
+        <label class="opt"><input type="checkbox" name="slot" value="寝る前">寝る前</label>
+      </div>
+      <label class="field">最後に飲む日（風邪薬など期間限定のときだけ）<input id="medUntil" type="date"></label>
+      <button>追加する</button>
+      <p id="medMsg" class="sub" role="status"></p>
+    </form>
+  </details>
+
+  <details class="card">
+    <summary>通知の設定</summary>
+    <p class="sub">iPhoneのカレンダーに、毎日くり返す予定を登録します。予定名は「おくすりの時間」です。</p>
+    <div class="row"><input id="time" type="time" aria-label="通知する時刻"><button id="ics" type="button">カレンダーに登録</button></div>
+    <p class="sub">時刻を変えるときは、前の予定を削除してから登録し直してください。</p>
+  </details>
+
+  <details class="card">
+    <summary>錠数の修正・バックアップ</summary>
+    <div id="fixArea"><p class="sub">今日の錠数がずれているとき</p>
+    <div class="row"><button type="button" data-fix="1">今日は1錠</button><button type="button" data-fix="2">今日は2錠</button><span id="fixMsg" class="sub" role="status"></span></div></div>
+    <p class="sub">記録はこの端末の中だけに保存されます。機種変更に備えて、ときどき書き出してください。</p>
+    <div class="row"><button id="export" type="button">書き出す</button><label class="btn">読み込む<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+  </details>
+</main>
+<p class="sub">このアプリは記録の補助です。飲み方は医師・薬剤師の指示に従ってください。</p>
+</div>
+
+<dialog id="edit">
+  <form method="dialog">
+    <strong id="editTitle"></strong>
+    <button value="1">1錠 飲んだ</button>
+    <button value="2">2錠 飲んだ</button>
+    <button value="none">飲んでいない</button>
+    <button value="cancel">閉じる</button>
+  </form>
+</dialog>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
