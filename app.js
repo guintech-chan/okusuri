@@ -104,8 +104,8 @@ $('setupForm').onsubmit = e => {
   e.preventDefault();
   const f = new FormData(e.target), pattern = f.get('pattern');
   const dose = pattern === 'one' ? 1 : pattern === 'two' ? 2 : Number(f.get('dose'));
-  state = { pattern, start: today(), anchor: { date: today(), dose }, log: {}, time: '08:00' };
-  save(); $('time').value = state.time; render();
+  state = { pattern, start: today(), anchor: { date: today(), dose }, log: {} };
+  save(); render();
 };
 $('setupForm').onchange = e => {
   if (e.target.name !== 'pattern') return;
@@ -140,7 +140,7 @@ document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => {
   $('fixMsg').textContent = `今日を${n}錠にしました`;
 });
 
-// 通知：カレンダーに毎日の予定を登録するファイルを作る（薬の名前は書かない）
+// ファイルを共有画面（またはダウンロード）に渡す
 async function shareFile(name, type, text) {
   const file = new File([text], name, { type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -151,17 +151,6 @@ async function shareFile(name, type, text) {
   a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-$('time').onchange = () => { state.time = $('time').value || '08:00'; save(); };
-$('ics').onclick = () => {
-  const hm = (state.time || '08:00').replace(':', '') + '00';
-  const day = today().replaceAll('-', '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//okusuri//JA', 'BEGIN:VEVENT',
-    `UID:okusuri-daily@local`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
-    `DTSTART:${day}T${hm}`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:おくすりの時間',
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:おくすりの時間', 'TRIGGER:PT0M', 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-  shareFile('okusuri.ics', 'text/calendar', ics);
-};
 
 $('export').onclick = () => shareFile(`okusuri-backup-${today()}.json`, 'application/json', JSON.stringify(state));
 $('import').onchange = async e => {
@@ -170,12 +159,11 @@ $('import').onchange = async e => {
   try {
     const s = JSON.parse(await file.text());
     if (!valid(s)) throw new Error();
-    if (confirm('今の記録をバックアップの内容に置き換えます。よろしいですか？')) { state = s; save(); $('time').value = s.time || '08:00'; render(); }
+    if (confirm('今の記録をバックアップの内容に置き換えます。よろしいですか？')) { state = s; save(); render(); }
   } catch { alert('このアプリのバックアップファイルではありません。'); }
   e.target.value = '';
 };
 
-if (state) $('time').value = state.time || '08:00';
 render();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 setInterval(render, 60000);
