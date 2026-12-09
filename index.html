@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="今日のおくすり">
-<title>今日のおくすり</title>
+<meta name="apple-mobile-web-app-title" content="いちにのこよみ">
+<title>いちにのこよみ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -64,7 +64,7 @@ a{color:var(--accent)}a.btn{display:inline-flex;align-items:center;text-decorati
 </head>
 <body>
 <div class="wrap">
-<div class="row between"><h1>今日のおくすり</h1><a class="btn" href="guide.html">使い方</a></div>
+<div class="row between"><h1>いちにのこよみ</h1><a class="btn" href="guide.html">使い方</a></div>
 
 <section id="setup" class="card" hidden>
   <h2>はじめの設定</h2>
@@ -94,6 +94,11 @@ a{color:var(--accent)}a.btn{display:inline-flex;align-items:center;text-decorati
     <button id="take" class="primary" type="button"></button>
     <button id="undo" type="button">取り消す</button>
     <p id="next" class="sub"></p>
+  </section>
+
+  <section id="remind" class="card" hidden>
+    <p class="warn">しばらく記録を保存していません。消えたときに備えて保存してください。</p>
+    <button id="remindSave" type="button">いま保存する</button>
   </section>
 
   <section id="others" class="card" hidden>
@@ -134,6 +139,25 @@ a{color:var(--accent)}a.btn{display:inline-flex;align-items:center;text-decorati
     <p><a href="guide.html#alarm">設定のしかたを見る</a></p>
   </details>
 
+  <details id="change" class="card">
+    <summary>飲み方の変更</summary>
+    <p class="sub">医師の指示が変わったときに使います。これまでの記録は残ります。</p>
+    <form id="changeForm">
+      <fieldset>
+        <label class="opt"><input type="radio" name="newPattern" value="alt" required>1錠と2錠を1日おき</label>
+        <label class="opt"><input type="radio" name="newPattern" value="one">毎日1錠</label>
+        <label class="opt"><input type="radio" name="newPattern" value="two">毎日2錠</label>
+      </fieldset>
+      <fieldset id="newDoseSet" hidden disabled>
+        <strong>今日は何錠の日ですか？</strong>
+        <label class="opt"><input type="radio" name="newDose" value="1" required>1錠</label>
+        <label class="opt"><input type="radio" name="newDose" value="2">2錠</label>
+      </fieldset>
+      <button>変更する</button>
+      <p id="changeMsg" class="sub" role="status"></p>
+    </form>
+  </details>
+
   <details class="card">
     <summary>錠数の修正・バックアップ</summary>
     <div id="fixArea"><p class="sub">今日の錠数がずれているとき</p>
@@ -142,7 +166,7 @@ a{color:var(--accent)}a.btn{display:inline-flex;align-items:center;text-decorati
     <div class="row"><button id="export" type="button">書き出す</button><label class="btn">読み込む<input id="import" type="file" accept=".json,application/json" hidden></label></div>
   </details>
 </main>
-<p class="sub">このアプリは記録の補助です。飲み方は医師・薬剤師の指示に従ってください。</p>
+<p class="sub">このアプリは記録の補助です。飲み方は医師・薬剤師の指示に従ってください。<br><a href="contact.html">困ったとき・お問い合わせ</a><br><a href="terms.html">利用規約とプライバシー</a>　版 <span id="version"></span></p>
 </div>
 
 <dialog id="edit">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>今日のおくすり 使い方</title>
+<title>いちにのこよみ 使い方</title>
 <style>
 :root{--bg:#f3f6f6;--card:#fff;--fg:#14282b;--line:#d5e0e1;--accent:#0f6b73;--on:#fff;--warn:#fff1d6;--warnFg:#74500a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1718;--card:#172325;--fg:#e7f0f0;--line:#2b3d40;--accent:#63c2c9;--on:#062426;--warn:#3a2e14;--warnFg:#f1cd7c;color-scheme:dark}}
@@ -19,12 +19,14 @@ a{color:var(--accent)}nav a{display:block;min-height:44px;line-height:44px}
 </head>
 <body>
 <main>
-<h1>今日のおくすり<br>使い方</h1>
+<h1>いちにのこよみ<br>使い方</h1>
 <a class="btn" href="./">アプリを開く</a>
 <nav aria-label="目次">
   <a href="#home">1. ホーム画面に追加する</a>
   <a href="#alarm">2. 通知（アラーム）を設定する</a>
   <a href="#backup">3. 記録を保存する（バックアップ）</a>
+  <a href="#fix">4. 押し忘れた・錠数がずれた</a>
+  <a href="#change">5. 飲み方が変わった</a>
 </nav>
 
 <section id="home">
@@ -87,8 +89,31 @@ a{color:var(--accent)}nav a{display:block;min-height:44px;line-height:44px}
   <p class="note">ファイルには薬の名前と飲んだ記録が入っています。ほかの人に送らないでください。<br>ホーム画面のアイコンを削除すると記録が消えることがあります。</p>
 </section>
 
+<section id="fix">
+  <h2>4. 押し忘れた・錠数がずれた</h2>
+  <h3>飲んだのに、ボタンを押し忘れた</h3>
+  <ol>
+    <li>アプリのカレンダーで、<b>飲んだ日</b>を押します。</li>
+    <li>飲んだ錠数を選びます。今日の錠数も自動で直ります。</li>
+  </ol>
+  <h3>それでも今日の錠数が違う</h3>
+  <ol>
+    <li>「<b>錠数の修正・バックアップ</b>」を押します。</li>
+    <li>「今日は1錠」か「今日は2錠」を押します。</li>
+  </ol>
+  <p class="note">何錠かわからないときは、自分で判断せず、薬剤師か医師に聞いてください。</p>
+</section>
+
+<section id="change">
+  <h2>5. 飲み方が変わった</h2>
+  <ol>
+    <li>アプリの「<b>飲み方の変更</b>」を押します。</li>
+    <li>新しい飲み方を選び、「<b>変更する</b>」を押します。</li>
+  </ol>
+</section>
+
 <a class="btn" href="./">アプリに戻る</a>
-<p style="font-size:15px">飲み方は医師・薬剤師の指示に従ってください。</p>
+<p style="font-size:15px">飲み方は医師・薬剤師の指示に従ってください。<br><a href="contact.html">困ったとき・お問い合わせ</a><br><a href="terms.html">利用規約とプライバシー</a></p>
 </main>
 </body>
 </html>

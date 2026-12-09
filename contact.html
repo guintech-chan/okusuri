@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>いちにのこよみ お問い合わせ</title>
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--fg:#14282b;--line:#d5e0e1;--accent:#0f6b73;--on:#fff;--warn:#fff1d6;--warnFg:#74500a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1718;--card:#172325;--fg:#e7f0f0;--line:#2b3d40;--accent:#63c2c9;--on:#062426;--warn:#3a2e14;--warnFg:#f1cd7c;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.8 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:calc(env(safe-area-inset-top) + 16px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
+main{max-width:600px;margin:0 auto;display:grid;gap:16px}
+section,nav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+h1{font-size:24px;margin:0}h2{font-size:21px;margin:0 0 8px;line-height:1.5}h3{font-size:18px;margin:16px 0 4px}
+ol{padding-left:1.4em;margin:8px 0}li{margin-bottom:10px}
+a{color:var(--accent)}nav a{display:block;min-height:44px;line-height:44px}
+.btn{display:block;text-align:center;background:var(--accent);color:var(--on);border-radius:12px;padding:12px;text-decoration:none;font-weight:700}
+.note{background:var(--warn);color:var(--warnFg);border-radius:12px;padding:10px 12px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>困ったとき・<br>お問い合わせ</h1>
+<a class="btn" href="./">アプリに戻る</a>
+
+<section id="news">
+  <h2>お知らせ</h2>
+  <p><b>2026年12月9日（版 1.1）</b><br>アプリの名前を「いちにのこよみ」に変えました。お問い合わせの受付を始めました。これまでの記録はそのまま使えます。</p>
+</section>
+
+<section>
+  <h2>よくある質問</h2>
+  <h3>今日の錠数が違う</h3>
+  <p><a href="guide.html#fix">直し方を見る</a></p>
+  <h3>通知が来ない</h3>
+  <p>通知は「時計」アプリのアラームを使います。<a href="guide.html#alarm">設定のしかたを見る</a></p>
+  <h3>記録が消えた</h3>
+  <p>保存したファイルがあれば戻せます。<a href="guide.html#backup">戻し方を見る</a></p>
+  <h3>画面がおかしい・ボタンが効かない</h3>
+  <p>インターネットにつないでアプリを開き、一度完全に終了してから開き直してください。</p>
+</section>
+
+<section>
+  <h2>薬や体調のこと</h2>
+  <p class="note">こちらではお答えできません。<b>主治医か薬剤師</b>に相談してください。急に具合が悪くなったときは、すぐに受診してください。</p>
+</section>
+
+<section>
+  <h2>アプリの不具合・ご意見</h2>
+  <p id="soon">お問い合わせの受付は準備中です。</p>
+  <div id="ready" hidden>
+    <p>送信にはインターネットが必要です。<b>個別の返信はしません。</b>対応した内容は、上の「お知らせ」でお伝えします。フォームは Google のサービスを使っています。<b>お名前、病名、薬の名前は書かないでください。</b></p>
+    <a id="form" class="btn" target="_blank" rel="noopener">お問い合わせフォームを開く</a>
+  </div>
+</section>
+</main>
+<script>
+// お問い合わせフォームのURLを ' ' の間に入れると、ボタンが表示されます
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe93ImT7QOo8PINImXehtkZzYUyRDlvG_OPh52gw5FF9dH58A/viewform';
+if (FORM_URL) {
+  document.getElementById('form').href = FORM_URL;
+  document.getElementById('ready').hidden = false;
+  document.getElementById('soon').hidden = true;
+}
+</script>
+</body>
+</html>

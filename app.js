@@ -1,4 +1,5 @@
 const KEY = 'okusuri-v1';
+const VERSION = '1.1';
 const $ = id => document.getElementById(id);
 let state = load();
 let view = new Date(); view.setDate(1);
@@ -8,6 +9,7 @@ function valid(s) {
   return !!s && ['alt', 'one', 'two'].includes(s.pattern) && /^\d{4}-\d\d-\d\d$/.test(s.start) &&
     !!s.log && Object.entries(s.log).every(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && (v === 1 || v === 2)) &&
     (s.meds === undefined || (Array.isArray(s.meds) && s.meds.every(m => m && typeof m.name === 'string' && Array.isArray(m.times)))) &&
+    (s.lastBackup === undefined || /^\d{4}-\d\d-\d\d$/.test(s.lastBackup)) &&
     (s.medLog === undefined || Object.values(s.medLog || 0).every(Array.isArray));
 }
 function load() {
@@ -37,6 +39,7 @@ function render() {
   const missed = !done && y >= state.start && !state.log[y];
   $('missed').hidden = !missed;
   $('next').textContent = done ? `明日は ${doseFor(state, addDays(t, 1))}錠 です` : '2日分をまとめて飲まないでください';
+  $('remind').hidden = t < addDays(state.lastBackup || state.start, 30);
   renderMeds();
   renderCalendar();
 }
@@ -144,15 +147,36 @@ document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => {
 async function shareFile(name, type, text) {
   const file = new File([text], name, { type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return; }
-    catch (err) { if (err.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (err) { if (err.name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  return true;
 }
 
-$('export').onclick = () => shareFile(`okusuri-backup-${today()}.json`, 'application/json', JSON.stringify(state));
+async function backup() {
+  const t = today();
+  const saved = await shareFile(`okusuri-backup-${t}.json`, 'application/json', JSON.stringify({ ...state, lastBackup: t }));
+  if (saved) { state.lastBackup = t; save(); render(); }
+}
+$('export').onclick = $('remindSave').onclick = backup;
+
+// 飲み方の変更。記録は残し、今日から新しい飲み方にする
+$('changeForm').onchange = e => {
+  if (e.target.name === 'newPattern') $('newDoseSet').hidden = $('newDoseSet').disabled = e.target.value !== 'alt';
+};
+$('changeForm').onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target), pattern = f.get('newPattern');
+  const dose = pattern === 'one' ? 1 : pattern === 'two' ? 2 : Number(f.get('newDose'));
+  if (!confirm('飲み方を変更します。医師の指示どおりですか？')) return;
+  state.pattern = pattern;
+  state.anchor = { date: today(), dose };
+  save(); e.target.reset(); $('newDoseSet').hidden = $('newDoseSet').disabled = true; render();
+  $('changeMsg').textContent = state.log[today()] ? '変更しました。今日は記録済みのため、明日から反映されます' : '変更しました';
+};
 $('import').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -164,6 +188,7 @@ $('import').onchange = async e => {
   e.target.value = '';
 };
 
+$('version').textContent = VERSION;
 render();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 setInterval(render, 60000);
